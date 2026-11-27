@@ -1,0 +1,131 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens from AGENTS.md / the approved mockup. The default Tailwind
+ * palette is cleared so components can only use brand tokens.
+ */
+@theme {
+  --color-*: initial;
+  --color-white: #ffffff;
+
+  --color-ink: #0b2a3c;
+  --color-deep: #0a2236;
+  --color-abyss: #07202e;
+  --color-ocean: #123a57;
+  --color-surf: #2b5c78;
+  --color-teal: #0e5e73;
+  --color-teal-600: #0a6670;
+  --color-teal-100: #e6f3f5;
+  --color-aqua: #7fd6de;
+  --color-coral: #e8604c;
+  --color-sand: #f7f3ea;
+  --color-sand-border: #e5decf;
+  --color-muted: #44606e;
+
+  /* Derived shades for hover/border states */
+  --color-coral-600: #d9533f;
+  --color-teal-700: #08525a;
+  --color-sand-200: #efe9dc;
+
+  --font-sans: var(--font-raleway), ui-sans-serif, system-ui, sans-serif;
+
+  /* Wide nav/eyebrow tracking from the mockup */
+  --tracking-eyebrow: 0.2em;
+
+  --animate-reveal: reveal linear both;
+  --animate-hero-settle: hero-settle 2.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-hero-parallax: hero-parallax linear both;
+  --animate-hero-lift: hero-lift linear both;
+
+  @keyframes hero-settle {
+    from {
+      transform: scale(1.06);
+    }
+    to {
+      transform: scale(1);
+    }
+  }
+
+  /* Photo trails the page (~70% scroll speed), so it reads as further away. */
+  @keyframes hero-parallax {
+    to {
+      transform: translateY(30svh);
+    }
+  }
+
+  /* Copy runs slightly ahead of the page, separating it from the photo plane. */
+  @keyframes hero-lift {
+    to {
+      transform: translateY(-8svh);
+    }
+  }
+
+  @keyframes reveal {
+    from {
+      opacity: 0;
+      transform: translateY(1.5rem);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+/*
+ * Scroll reveal with CSS scroll-driven animations: no client JS. Browsers
+ * without support (or with reduced motion) simply show the content.
+ */
+@utility reveal {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      animation: var(--animate-reveal);
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
+    }
+  }
+}
+
+/*
+ * Hero depth: transform-only, so the preloaded LCP image paints immediately.
+ * Reduced motion gets the static composition. The scroll ranges assume the
+ * hero is the first thing on the page (root scroll 0 → one viewport).
+ */
+@utility hero-settle {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: var(--animate-hero-settle);
+  }
+}
+
+@utility hero-parallax {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+      animation: var(--animate-hero-parallax);
+      animation-timeline: scroll(root);
+      animation-range: 0 100svh;
+    }
+  }
+}
+
+@utility hero-lift {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+      animation: var(--animate-hero-lift);
+      animation-timeline: scroll(root);
+      animation-range: 0 100svh;
+    }
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    @media (prefers-reduced-motion: reduce) {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    @apply bg-sand text-ink antialiased;
+  }
+}
